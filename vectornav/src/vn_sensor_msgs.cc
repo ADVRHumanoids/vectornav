@@ -28,7 +28,7 @@ static double deg2rad(double in) { return in * M_PI / 180.0; }
 VnSensorMsgs::VnSensorMsgs(const rclcpp::NodeOptions & options) : Node("vn_sensor_msgs", options)
 {
   // Parameters
-  declare_parameter<bool>("use_enu", true);
+  declare_parameter<bool>("use_nwu", true);
   declare_parameter<std::vector<double>>("orientation_covariance", orientation_covariance_);
   declare_parameter<std::vector<double>>(
     "angular_velocity_covariance", angular_velocity_covariance_);
@@ -91,15 +91,15 @@ VnSensorMsgs::VnSensorMsgs(const rclcpp::NodeOptions & options) : Node("vn_senso
     "vectornav/raw/gps2", 10, sub_vn_gps2_cb);
 
   //enu frame option
-  use_enu = get_parameter("use_enu").as_bool();
+  use_nwu_ = get_parameter("use_nwu").as_bool();
 }
 
-static void convert_to_enu(
+static void convert_to_nwu(
   const vectornav_msgs::msg::CommonGroup::SharedPtr msg_in, sensor_msgs::msg::Imu & msg_out,
   const bool & use_compensated_measurements = true)
 {
-  // NED to ENU conversion
-  // swap x and y and negate z
+  // Convert the orientation reference from NED to NWU by rotating 180 degrees about X.
+  // 
   // NOTE: hacked this to convert to NWU and leave gyro and acc in local frame
   if (use_compensated_measurements) {
     msg_out.angular_velocity.x = msg_in->angularrate.x;
@@ -191,8 +191,8 @@ void VnSensorMsgs::sub_vn_common(const vectornav_msgs::msg::CommonGroup::SharedP
     sensor_msgs::msg::Imu msg;
     msg.header = msg_in->header;
 
-    if (use_enu) {
-      convert_to_enu(msg_in, msg);
+    if (use_nwu_) {
+      convert_to_nwu(msg_in, msg);
     } else {
       msg.angular_velocity = msg_in->angularrate;
       msg.linear_acceleration = msg_in->accel;
@@ -217,8 +217,8 @@ void VnSensorMsgs::sub_vn_common(const vectornav_msgs::msg::CommonGroup::SharedP
     sensor_msgs::msg::Imu msg;
     msg.header = msg_in->header;
 
-    if (use_enu) {
-      convert_to_enu(msg_in, msg, false);
+    if (use_nwu_) {
+      convert_to_nwu(msg_in, msg, false);
     } else {
       msg.angular_velocity = msg_in->imu_rate;
       msg.linear_acceleration = msg_in->imu_accel;
@@ -308,7 +308,7 @@ void VnSensorMsgs::sub_vn_common(const vectornav_msgs::msg::CommonGroup::SharedP
     msg.header.frame_id = "earth";
     msg.pose.pose.position = ins_posecef_;
 
-    if (use_enu) {
+    if (use_nwu_) {
       msg.pose.pose.orientation = msg_in->quaternion;
       msg.pose.pose.orientation.z = -msg_in->quaternion.z;
     } else {
