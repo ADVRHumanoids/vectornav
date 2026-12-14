@@ -40,6 +40,9 @@ via ROS parameters and publishes sensor data via custom ROS topics as close to r
 This node will convert the custom raw data topics into ROS2 sensor_msgs topics to make it easier 
 to integrate with other ROS2 packages. 
 
+`use_nwu` defaults to `true` and expresses orientation in North-West-Up (NWU) on
+both IMU topics. Angular velocity and linear acceleration stay in the sensor
+frame in either mode.
 
 ## References 
 

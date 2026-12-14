@@ -76,7 +76,7 @@ inline static double deg2rad(double in) { return in * M_PI / 180.0; }
   rclcpp::Subscription<vectornav_msgs::msg::InsGroup>::SharedPtr sub_vn_ins_;
   rclcpp::Subscription<vectornav_msgs::msg::GpsGroup>::SharedPtr sub_vn_gps2_;
 
-  bool use_enu = true;
+  bool use_nwu_ = true; /// Use NWU frame for orientation, gyro, and acceleration
 
   /// Default orientation Covariance
   const std::vector<double> orientation_covariance_ = {0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
